@@ -1,0 +1,802 @@
+/* =====================================================
+   PROJECT GALLERY  (load AFTER style.css)
+   Uses your variables: --base, --card, --btn, --highlight,
+   --font-heading, --font-body
+   ===================================================== */
+
+body.gallery-page {
+  min-height: 100vh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 55%, rgba(251, 238, 221, 0.08), transparent 70%),
+    var(--btn);
+  color: var(--base);
+}
+
+/* ---------- top bar ---------- */
+.gallery-bar {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 22px 28px;
+}
+
+.back-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--base);
+  color: var(--btn);
+  justify-self: start;
+  transition: background 0.2s, color 0.2s;
+}
+
+.back-btn:hover {
+  background: var(--highlight);
+  color: var(--base);
+}
+
+.gallery-logo {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--base);
+  text-decoration: none;
+}
+
+.gallery-bar .contact-btn {
+  background: var(--base);
+  color: var(--btn);
+}
+
+.gallery-bar .contact-btn:hover {
+  background: var(--highlight);
+  color: var(--base);
+}
+
+/* ---------- layout ---------- */
+.gallery {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding-bottom: 28px;
+}
+
+.gallery-title {
+  max-width: 560px;
+  padding: 0 20px;
+  text-align: center;
+  font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--base);
+}
+
+/* ---------- curved carousel ---------- */
+.gallery-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 300px;
+  margin-top: 8px;
+  perspective: 1500px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.gallery-stage.dragging {
+  cursor: grabbing;
+}
+
+.gcard {
+  --card-w: clamp(170px, 19vw, 250px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+  cursor: inherit;
+  will-change: transform, opacity;
+}
+
+.gcard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.gcard-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 44px 16px 18px;
+  background: linear-gradient(to top, rgba(8, 30, 28, 0.9), transparent);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--base);
+}
+
+.gcard:focus-visible {
+  outline: 2px solid var(--base);
+  outline-offset: 4px;
+}
+
+/* ---------- controls ---------- */
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 10px;
+}
+
+.round-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid rgba(251, 238, 221, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--base);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.round-btn:hover {
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+.gallery-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 160px;
+  text-align: center;
+}
+
+.gallery-info strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.gallery-info span {
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.expand-btn {
+  position: absolute;
+  right: 28px;
+  bottom: 28px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(251, 238, 221, 0.16);
+  color: var(--base);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.expand-btn:hover {
+  background: var(--highlight);
+}
+
+/* ---------- full-size viewer ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(6, 24, 22, 0.95);
+}
+
+.lightbox.open {
+  display: flex;
+}
+
+.lightbox figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 14px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox figcaption {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  color: var(--base);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--base);
+  color: var(--btn);
+  cursor: pointer;
+}
+
+.lightbox-close:hover {
+  background: var(--highlight);
+  color: var(--base);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 600px) {
+  .gallery-bar { padding: 16px 18px; }
+  .gcard { --card-w: 58vw; }
+  .gallery-controls { gap: 12px; }
+  .expand-btn { right: 16px; bottom: 18px; width: 46px; height: 46px; }
+}
+/* =====================================================
+   PROJECTS PAGE  (load AFTER style.css)
+   Uses: --base, --card, --btn, --highlight,
+         --font-heading, --font-body
+   ===================================================== */
+
+body.gallery-page {
+  --bar-h: 92px;
+  --gutter: clamp(24px, 6vw, 96px);
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 30%, rgba(251, 238, 221, 0.07), transparent 70%),
+    var(--btn);
+  color: var(--base);
+}
+
+/* ---------- top bar ---------- */
+.gallery-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--bar-h);
+  padding: 0 28px;
+  background: rgba(15, 61, 58, 0.7);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.back-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  justify-self: start;
+  border-radius: 14px;
+  background: var(--base);
+  color: var(--btn);
+  transition: background 0.2s, color 0.2s;
+}
+
+.back-btn:hover {
+  background: var(--highlight);
+  color: var(--base);
+}
+
+.gallery-logo {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--base);
+  text-decoration: none;
+}
+
+.gallery-bar .contact-btn {
+  background: var(--base);
+  color: var(--btn);
+}
+
+.gallery-bar .contact-btn:hover {
+  background: var(--highlight);
+  color: var(--base);
+}
+
+/* ---------- 1) gallery ---------- */
+.gallery {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: calc(100svh - var(--bar-h));
+  min-height: 560px;
+  padding-bottom: 20px;
+}
+
+.gallery-title {
+  max-width: 560px;
+  padding: 8px 20px 0;
+  text-align: center;
+  font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--base);
+}
+
+.gallery-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 280px;
+  perspective: 1500px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.gallery-stage.dragging {
+  cursor: grabbing;
+}
+
+.gcard {
+  --card-w: clamp(170px, 19vw, 250px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+  cursor: inherit;
+  will-change: transform, opacity;
+}
+
+.gcard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.gcard-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 44px 16px 18px;
+  background: linear-gradient(to top, rgba(8, 30, 28, 0.9), transparent);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--base);
+}
+
+.gcard:focus-visible {
+  outline: 2px solid var(--base);
+  outline-offset: 4px;
+}
+
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.round-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid rgba(251, 238, 221, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--base);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.round-btn:hover {
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+.gallery-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 190px;
+  text-align: center;
+}
+
+.gallery-info strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.gallery-info span {
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: var(--base);
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.scroll-hint:hover {
+  opacity: 1;
+}
+
+.scroll-hint svg {
+  animation: nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateY(-2px); }
+  50%      { transform: translateY(4px); }
+}
+
+.expand-btn {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(251, 238, 221, 0.16);
+  color: var(--base);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.expand-btn:hover {
+  background: var(--highlight);
+}
+
+/* ---------- 2) project details ---------- */
+.detail {
+  padding: 110px var(--gutter) 130px;
+  border-top: 1px solid rgba(251, 238, 221, 0.12);
+}
+
+.detail-inner {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr 1fr;
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* every .swap piece: hidden until the section is scrolled into view,
+   hidden again while the project is changing, then slides up one by one */
+.swap {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.6s ease calc(var(--i, 0) * 80ms),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 80ms);
+}
+
+.detail.in-view:not(.leaving) .swap {
+  opacity: 1;
+  transform: none;
+}
+
+.detail.leaving .swap {
+  transition-duration: 0.2s;
+  transition-delay: 0s;
+}
+
+.detail-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.detail-tag::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--base);
+}
+
+.detail h2 {
+  margin-bottom: 22px;
+  font-size: clamp(2.4rem, 4.6vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--base);
+}
+
+.detail-about {
+  max-width: 380px;
+  line-height: 1.75;
+  opacity: 0.8;
+}
+
+.detail-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 380px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(251, 238, 221, 0.18);
+}
+
+.detail-meta dt {
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+.detail-meta dd {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* picture: wipes open from the top */
+.detail-visual {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+  cursor: zoom-in;
+  clip-path: inset(0 0 100% 0 round 22px);
+  transition:
+    opacity 0.5s ease calc(var(--i, 0) * 80ms),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 80ms),
+    clip-path 1s cubic-bezier(0.65, 0, 0.2, 1) calc(var(--i, 0) * 80ms);
+}
+
+.detail.in-view:not(.leaving) .detail-visual {
+  clip-path: inset(0 0 0 0 round 22px);
+}
+
+.detail-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.14);
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.detail.in-view:not(.leaving) .detail-visual img {
+  transform: scale(1);
+}
+
+.detail-visual:hover img {
+  transform: scale(1.04);
+}
+
+.detail-visual figcaption {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 61, 58, 0.8);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* right column */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  margin-bottom: 36px;
+}
+
+.thumb {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.25s, border-color 0.25s, transform 0.25s;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb:hover {
+  opacity: 0.9;
+  transform: translateY(-3px);
+}
+
+.thumb.active {
+  opacity: 1;
+  border-color: var(--base);
+}
+
+.detail-side h3 {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.detail-why {
+  line-height: 1.75;
+  font-size: 0.92rem;
+  opacity: 0.8;
+}
+
+.view-btn {
+  display: block;
+  width: 100%;
+  margin-top: 28px;
+  padding: 16px;
+  border: 1px solid rgba(251, 238, 221, 0.3);
+  border-radius: 12px;
+  background: rgba(251, 238, 221, 0.08);
+  color: var(--base);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.6s ease calc(var(--i, 0) * 80ms),
+              transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 80ms),
+              background 0.2s, border-color 0.2s;
+}
+
+.view-btn:hover {
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+/* ---------- full screen viewer ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 61, 58, 0.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  backdrop-filter: blur(22px) saturate(1.1);
+}
+
+.lightbox.open {
+  display: flex;
+  animation: fade-in 0.3s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.lightbox figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 14px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox figcaption {
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(15, 61, 58, 0.8);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--base);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--base);
+  color: var(--btn);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lightbox-close:hover {
+  background: var(--highlight);
+  color: var(--base);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .detail { padding: 70px var(--gutter) 90px; }
+
+  .detail-inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .detail-visual { order: -1; max-width: 420px; margin: 0 auto; width: 100%; }
+  .detail-about,
+  .detail-meta { max-width: none; }
+}
+
+@media (max-width: 600px) {
+  body.gallery-page { --bar-h: 80px; }
+  .gallery-bar { padding: 0 18px; }
+  .gcard { --card-w: 58vw; }
+  .gallery-controls { gap: 12px; }
+  .gallery-info { min-width: 150px; }
+  .expand-btn { right: 16px; bottom: 16px; width: 46px; height: 46px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap,
+  .detail-visual,
+  .detail-visual img { transition: none; }
+  .scroll-hint svg { animation: none; }
+}
